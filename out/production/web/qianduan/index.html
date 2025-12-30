@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园活动报名系统</title>
+    <link rel="stylesheet" href="D:\Users\LWYzuishuai\Desktop\web\src\css\style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="navbar">
+    <div class="container">
+        <div class="nav-brand">
+            <img src="assets/images/logo.png" alt="广西科技大学" class="logo">
+            <span>校园活动报名系统</span>
+        </div>
+        <div class="nav-menu">
+            <a href="index.html" class="active"><i class="fas fa-home"></i> 首页</a>
+            <a href="activity-detail.html"><i class="fas fa-calendar-alt"></i> 活动列表</a>
+            <a href="registration.html"><i class="fas fa-edit"></i> 我要报名</a>
+            <div class="user-info">
+                <span id="userName">未登录</span>
+                <button onclick="window.location.href='login.html'" class="btn-login">登录/注册</button>
+                <button onclick="logout()" class="btn-logout" style="display:none;">退出</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 搜索区域 -->
+<section class="search-section">
+    <div class="container">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="搜索活动名称、关键词...">
+            <select id="schoolFilter">
+                <option value="">全部学院</option>
+                <option value="1">计算机学院</option>
+                <option value="2">机械学院</option>
+                <option value="3">管理学院</option>
+            </select>
+            <button onclick="searchActivities()" class="btn-search">
+                <i class="fas fa-search"></i> 搜索
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- 活动列表 -->
+<section class="activity-section">
+    <div class="container">
+        <h2><i class="fas fa-fire"></i> 热门活动</h2>
+        <div class="activity-grid" id="hotActivities">
+            <!-- 动态加载热门活动 -->
+            <div class="loading">加载中...</div>
+        </div>
+
+        <h2><i class="fas fa-calendar"></i> 近期活动</h2>
+        <div class="activity-grid" id="recentActivities">
+            <!-- 动态加载近期活动 -->
+            <div class="loading">加载中...</div>
+        </div>
+
+        <h2><i class="fas fa-history"></i> 往期活动</h2>
+        <div class="activity-grid" id="pastActivities">
+            <!-- 动态加载往期活动 -->
+            <div class="loading">加载中...</div>
+        </div>
+
+        <!-- 分页控件 -->
+        <div class="pagination" id="pagination">
+            <button onclick="prevPage()">上一页</button>
+            <span id="pageInfo">第 1 页 / 共 10 页</span>
+            <button onclick="nextPage()">下一页</button>
+        </div>
+    </div>
+</section>
+
+<!-- 统计信息 -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <h3 id="totalUsers">0</h3>
+                <p>注册用户</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-calendar-check"></i>
+                <h3 id="totalActivities">0</h3>
+                <p>活动总数</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-file-signature"></i>
+                <h3 id="totalRegistrations">0</h3>
+                <p>报名人次</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-chart-line"></i>
+                <h3 id="activeToday">0</h3>
+                <p>今日活跃</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 页脚 -->
+<footer class="footer">
+    <div class="container">
+        <p>© 2025 广西科技大学 - 网络空间安全专业 网安Q231班</p>
+        <p>学号: 202309603013 姓名: 李汶妤</p>
+        <p>《web系统原理》课程报告 - 校园活动报名系统高并发架构设计</p>
+        <div class="footer-links">
+            <a href="#">关于我们</a> |
+            <a href="#">联系我们</a> |
+            <a href="#">隐私政策</a> |
+            <a href="#">服务条款</a>
+        </div>
+    </div>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+    // 页面加载时获取数据
+    document.addEventListener('DOMContentLoaded', function() {
+        loadActivities();
+        loadStats();
+        checkLoginStatus();
+    });
+
+    // 检查登录状态
+    function checkLoginStatus() {
+        const token = localStorage.getItem('token');
+        if (token) {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            document.getElementById('userName').textContent = user.name || '用户';
+            document.querySelector('.btn-login').style.display = 'none';
+            document.querySelector('.btn-logout').style.display = 'inline-block';
+        }
+    }
+
+    // 退出登录
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.reload();
+    }
+
+    // 搜索活动
+    function searchActivities() {
+        const keyword = document.getElementById('searchInput').value;
+        const schoolId = document.getElementById('schoolFilter').value;
+
+        // 调用API搜索活动
+        api.searchActivities(keyword, schoolId)
+            .then(data => {
+                // 清空现有活动
+                document.getElementById('hotActivities').innerHTML = '';
+                document.getElementById('recentActivities').innerHTML = '';
+                document.getElementById('pastActivities').innerHTML = '';
+
+                // 重新渲染活动
+                renderActivities(data);
+            })
+            .catch(error => {
+                console.error('搜索失败:', error);
+                alert('搜索失败，请稍后重试');
+            });
+    }
+
+    // 分页函数
+    let currentPage = 1;
+    const pageSize = 12;
+
+    function prevPage() {
+        if (currentPage > 1) {
+            currentPage--;
+            loadActivities();
+        }
+    }
+
+    function nextPage() {
+        currentPage++;
+        loadActivities();
+    }
+</script>
+</body>
+</html>

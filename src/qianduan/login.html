@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 校园活动报名系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .login-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h2 {
+            color: #1a237e;
+            margin-bottom: 10px;
+        }
+
+        .login-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #2196F3;
+            border-bottom: 3px solid #2196F3;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #2196F3;
+            outline: none;
+        }
+
+        .captcha-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .captcha-group input {
+            flex: 1;
+        }
+
+        .captcha-img {
+            height: 46px;
+            border: 2px solid #e0e0e0;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .login-footer a {
+            color: #2196F3;
+            text-decoration: none;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #f44336;
+            margin-top: 10px;
+            padding: 10px;
+            background: #ffebee;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .success-message {
+            color: #4CAF50;
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f5e8;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <div class="nav-brand">
+            <span>校园活动报名系统</span>
+        </div>
+        <div class="nav-menu">
+            <a href="index.html"><i class="fas fa-home"></i> 返回首页</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="login-container">
+        <div class="login-header">
+            <h2>用户登录/注册</h2>
+            <p>请输入您的学号和密码</p>
+        </div>
+
+        <div class="login-tabs">
+            <button class="tab active" onclick="switchTab('qianduan.login')">登录</button>
+            <button class="tab" onclick="switchTab('register')">注册</button>
+        </div>
+
+        <!-- 登录表单 -->
+        <form id="loginForm" onsubmit="login(event)">
+            <div class="form-group">
+                <label for="loginStudentNo">学号</label>
+                <input type="text" id="loginStudentNo" placeholder="请输入学号" required>
+            </div>
+
+            <div class="form-group">
+                <label for="loginPassword">密码</label>
+                <input type="password" id="loginPassword" placeholder="请输入密码" required>
+            </div>
+
+            <div class="form-group">
+                <label>验证码</label>
+                <div class="captcha-group">
+                    <input type="text" id="loginCaptcha" placeholder="请输入验证码" required>
+                    <img id="captchaImage" class="captcha-img" src="about:blank"
+                         alt="验证码" onclick="refreshCaptcha()">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="rememberMe">
+                    记住我
+                </label>
+            </div>
+
+            <div id="loginError" class="error-message"></div>
+
+            <button type="submit" class="login-btn">登录</button>
+        </form>
+
+        <!-- 注册表单 -->
+        <form id="registerForm" onsubmit="register(event)" style="display: none;">
+            <div class="form-group">
+                <label for="registerStudentNo">学号</label>
+                <input type="text" id="registerStudentNo" placeholder="请输入学号" required>
+            </div>
+
+            <div class="form-group">
+                <label for="registerName">姓名</label>
+                <input type="text" id="registerName" placeholder="请输入真实姓名" required>
+            </div>
+
+            <div class="form-group">
+                <label for="registerPhone">手机号</label>
+                <input type="tel" id="registerPhone" placeholder="请输入手机号" required>
+            </div>
+
+            <div class="form-group">
+                <label for="registerEmail">邮箱</label>
+                <input type="email" id="registerEmail" placeholder="请输入邮箱" required>
+            </div>
+
+            <div class="form-group">
+                <label for="registerPassword">密码</label>
+                <input type="password" id="registerPassword" placeholder="请输入密码（至少6位）" required>
+            </div>
+
+            <div class="form-group">
+                <label for="registerConfirmPassword">确认密码</label>
+                <input type="password" id="registerConfirmPassword" placeholder="请再次输入密码" required>
+            </div>
+
+            <div class="form-group">
+                <label for="registerSchool">学院</label>
+                <select id="registerSchool" required>
+                    <option value="">请选择学院</option>
+                    <option value="1">计算机学院</option>
+                    <option value="2">机械学院</option>
+                    <option value="3">管理学院</option>
+                    <option value="4">电气学院</option>
+                    <option value="5">土木学院</option>
+                </select>
+            </div>
+
+            <div id="registerError" class="error-message"></div>
+
+            <button type="submit" class="login-btn">注册</button>
+        </form>
+
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+    let captchaId = '';
+
+    // 切换登录/注册标签
+    function switchTab(tab) {
+        const loginTab = document.querySelector('.tab:nth-child(1)');
+        const registerTab = document.querySelector('.tab:nth-child(2)');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+
+        if (tab === 'qianduan.login') {
+            loginTab.classList.add('active');
+            registerTab.classList.remove('active');
+            loginForm.style.display = 'block';
+            registerForm.style.display = 'none';
+        } else {
+            loginTab.classList.remove('active');
+            registerTab.classList.add('active');
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+        }
+    }
+
+    // 刷新验证码
+    function refreshCaptcha() {
+        const captchaImage = document.getElementById('captchaImage');
+        captchaId = Date.now().toString();
+        captchaImage.src = `${api.client.baseUrl}/auth/captcha?t=${captchaId}`;
+    }
+
+    // 登录函数
+    async function login(event) {
+        event.preventDefault();
+
+        const studentNo = document.getElementById('loginStudentNo').value;
+        const password = document.getElementById('loginPassword').value;
+        const captcha = document.getElementById('loginCaptcha').value;
+        const rememberMe = document.getElementById('rememberMe').checked;
+
+        const errorElement = document.getElementById('loginError');
+        errorElement.style.display = 'none';
+
+        try {
+            // 调用登录API
+            const response = await api.user.login(studentNo, password);
+
+            if (response.code === 0 && response.data.token) {
+                // 保存token和用户信息
+                localStorage.setItem('token', response.data.token);
+                localStorage.setItem('user', JSON.stringify(response.data.user));
+
+                // 如果选择了记住我，设置过期时间
+                if (rememberMe) {
+                    const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7天
+                    localStorage.setItem('token_expires', expires.toISOString());
+                }
+
+                // 跳转到首页
+                const redirectUrl = new URLSearchParams(window.location.search).get('redirect');
+                window.location.href = redirectUrl || 'index.html';
+            } else {
+                throw new Error(response.message || '登录失败');
+            }
+        } catch (error) {
+            errorElement.textContent = api.utils.handleError(error, '登录失败，请检查账号密码');
+            errorElement.style.display = 'block';
+            refreshCaptcha(); // 刷新验证码
+        }
+    }
+
+    // 注册函数
+    async function register(event) {
+        event.preventDefault();
+
+        const studentNo = document.getElementById('registerStudentNo').value;
+        const name = document.getElementById('registerName').value;
+        const phone = document.getElementById('registerPhone').value;
+        const email = document.getElementById('registerEmail').value;
+        const password = document.getElementById('registerPassword').value;
+        const confirmPassword = document.getElementById('registerConfirmPassword').value;
+        const schoolId = document.getElementById('registerSchool').value;
+
+        const errorElement = document.getElementById('registerError');
+        errorElement.style.display = 'none';
+
+        // 验证密码
+        if (password !== confirmPassword) {
+            errorElement.textContent = '两次输入的密码不一致';
+            errorElement.style.display = 'block';
+            return;
+        }
+
+        if (password.length < 6) {
+            errorElement.textContent = '密码长度至少6位';
+            errorElement.style.display = 'block';
+            return;
+        }
+
+        try {
+            // 调用注册API
+            const userData = {
+                studentNo,
+                name,
+                phone,
+                email,
+                password,
+                schoolId: parseInt(schoolId)
+            };
+
+            const response = await api.user.register(userData);
+
+            if (response.code === 0) {
+                // 注册成功，自动登录
+                const loginResponse = await api.user.login(studentNo, password);
+
+                if (loginResponse.code === 0 && loginResponse.data.token) {
+                    localStorage.setItem('token', loginResponse.data.token);
+                    localStorage.setItem('user', JSON.stringify(loginResponse.data.user));
+
+                    // 显示成功消息
+                    errorElement.textContent = '注册成功！正在跳转...';
+                    errorElement.style.color = '#4CAF50';
+                    errorElement.style.backgroundColor = '#e8f5e8';
+                    errorElement.style.display = 'block';
+
+                    // 2秒后跳转
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                }
+            } else {
+                throw new Error(response.message || '注册失败');
+            }
+        } catch (error) {
+            errorElement.textContent = api.utils.handleError(error, '注册失败');
+            errorElement.style.display = 'block';
+        }
+    }
+
+    // 页面加载时获取验证码
+    document.addEventListener('DOMContentLoaded', function() {
+        refreshCaptcha();
+
+        // 检查是否有跳转参数
+        const redirect = new URLSearchParams(window.location.search).get('redirect');
+        if (redirect) {
+            const loginTab = document.querySelector('.tab:nth-child(1)');
+            loginTab.textContent = '请登录后继续';
+        }
+    });
+</script>
+</body>
+</html>
